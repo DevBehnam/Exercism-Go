@@ -1,7 +1,5 @@
 package rnatranscription
 
-import "strings"
-
 var nuMap = map[rune]rune{
 	'G': 'C',
 	'C': 'G',
@@ -10,11 +8,11 @@ var nuMap = map[rune]rune{
 }
 
 func ToRNA(dna string) string {
-	sb := strings.Builder{}
+	res := make([]rune, 0, len(dna))
 	for _, r := range dna {
 		if rna, exists := nuMap[r]; exists {
-			sb.WriteRune(rna)
+			res = append(res, rna)
 		}
 	}
-	return sb.String()
+	return string(res)
 }
