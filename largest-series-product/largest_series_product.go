@@ -11,18 +11,21 @@ func LargestSeriesProduct(digits string, span int) (int64, error) {
 		return 0, fmt.Errorf("%d is bigger than the len(digits)", span)
 	}
 
-	results := make([]int64, 0, l)
-
-	for index := 0; index+span <= len(digits); index++ {
-		numbers, err := toNumbers(digits[index : index+span])
-		if err != nil {
-			return 0, err
-		}
-
-		results = append(results, product(numbers))
+	numbers, err := toNumbers(digits)
+	if err != nil {
+		return 0, err
 	}
 
-	return largest(results), nil
+	var result int64 = 0
+
+	for index := 0; index+span <= len(numbers); index++ {
+		p := product(numbers[index : index+span])
+		if p > result {
+			result = p
+		}
+	}
+
+	return result, nil
 }
 
 func toNumbers(digits string) ([]int64, error) {
@@ -51,16 +54,4 @@ func product(numbers []int64) int64 {
 	}
 
 	return result
-}
-
-func largest(numbers []int64) int64 {
-	var largest int64 = 0
-
-	for _, num := range numbers {
-		if num > largest {
-			largest = num
-		}
-	}
-
-	return largest
 }
