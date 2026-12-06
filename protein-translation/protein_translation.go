@@ -1,7 +1,7 @@
 package proteintranslation
 
 import (
-	"fmt"
+	"errors"
 )
 
 const (
@@ -35,15 +35,29 @@ var codonToAmino = map[string]string{
 	"UGA": stop,
 }
 
-func FromRNA(rna string) (result []string, err error) {
-	for i := 0; i < len(rna)-3; i += 3 {
-		amino, err := FromCodon(rna[i : i+3])
-		if err != nil {
-			return result, err
+var (
+	ErrInvalidBase = errors.New("invalid base")
+	ErrStop        = errors.New("STOP")
+)
+
+func FromRNA(rna string) ([]string, error) {
+	result := make([]string, 0, len(rna)/3)
+
+	for i := 0; i < len(rna); i += 3 {
+		endIndex := i + 3
+		if endIndex > len(rna) {
+			return nil, ErrInvalidBase
+		}
+
+		amino, exists := codonToAmino[rna[i:endIndex]]
+
+		if !exists {
+			return result, ErrInvalidBase
 		}
 		if amino == stop {
 			break
 		}
+
 		result = append(result, amino)
 	}
 
@@ -54,7 +68,10 @@ func FromCodon(codon string) (string, error) {
 	result, exists := codonToAmino[codon]
 
 	if !exists {
-		return "", fmt.Errorf("%s codon not found", codon)
+		return "", ErrInvalidBase
+	}
+	if result == stop {
+		return "", ErrStop
 	}
 
 	return result, nil
